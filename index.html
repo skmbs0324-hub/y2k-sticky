@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Y2K Sticky ✦</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  background: #ffe8f5;
+  background-image:
+    radial-gradient(ellipse at 10% 10%, #ffd6ee 0%, transparent 40%),
+    radial-gradient(ellipse at 90% 90%, #d6eeff 0%, transparent 40%),
+    radial-gradient(ellipse at 50% 50%, #f0d6ff 0%, transparent 60%);
+  font-family: 'Noto Sans JP', sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ドット背景 */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(200,150,220,0.25) 1px, transparent 1px);
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+#app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+/* ＋ボタン */
+#add-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+  z-index: 1000;
+  background: linear-gradient(160deg, #ff9de2 0%, #ff5fc4 40%, #d946a8 100%);
+  box-shadow:
+    0 6px 0 #b8328a,
+    0 8px 16px rgba(217,70,168,0.45),
+    inset 0 2px 4px rgba(255,255,255,0.6),
+    inset 0 -2px 4px rgba(0,0,0,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  color: white;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: all 0.12s ease;
+  font-weight: 300;
+  line-height: 1;
+}
+
+#add-btn:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 0 #b8328a,
+    0 12px 24px rgba(217,70,168,0.5),
+    inset 0 2px 4px rgba(255,255,255,0.7),
+    inset 0 -2px 4px rgba(0,0,0,0.1);
+}
+
+#add-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 #b8328a,
+    0 4px 8px rgba(217,70,168,0.4),
+    inset 0 2px 6px rgba(0,0,0,0.15);
+}
+
+/* ===== 付箋本体 ===== */
+.sticky {
+  position: absolute;
+  min-width: 190px;
+  min-height: 170px;
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: popIn 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.4) forwards;
+  transition: box-shadow 0.2s ease, transform 0.15s ease;
+  will-change: transform;
+}
+
+/* ゼリー光沢オーバーレイ */
+.sticky::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 8%;
+  width: 84%;
+  height: 45%;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.72) 0%,
+    rgba(255,255,255,0.28) 55%,
+    transparent 100%
+  );
+  border-radius: 50% 50% 60% 60% / 60% 60% 40% 40%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+/* 底面の透明グロス */
+.sticky::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 15%;
+  width: 70%;
+  height: 18%;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(255,255,255,0.18) 100%
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+  70%  { transform: scale(1.06) rotate(1deg); }
+  85%  { transform: scale(0.97) rotate(-0.5deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.sticky.dragging {
+  transform: scale(1.04) rotate(1.5deg) !important;
+  transition: none;
+  z-index: 999 !important;
+}
+
+.sticky:hover:not(.dragging) {
+  transform: translateY(-2px) scale(1.01);
+}
+
+/* ヘッダー（ドラッグハンドル） */
+.sticky-header {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  cursor: grab;
+  position: relative;
+  z-index: 11;
+  flex-shrink: 0;
+  background: rgba(255,255,255,0.2);
+}
+
+.sticky-header:active { cursor: grabbing; }
+
+.sticky-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.7);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.15), 0 1px 0 rgba(255,255,255,0.8);
+}
+
+.sticky-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 7px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.8);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  text-transform: uppercase;
+}
+
+.close-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.6);
+  background: linear-gradient(160deg, rgba(255,255,255,0.5), rgba(255,255,255,0.2));
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.7), 0 2px 4px rgba(0,0,0,0.1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: rgba(255,255,255,0.9);
+  font-weight: 700;
+  transition: all 0.15s ease;
+  z-index: 12;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.close-btn:hover {
+  background: linear-gradient(160deg, rgba(255,100,100,0.7), rgba(220,50,50,0.5));
+  transform: scale(1.15);
+}
+
+/* テキストエリア */
+.sticky-body {
+  flex: 1;
+  padding: 8px 12px 4px;
+  position: relative;
+  z-index: 11;
+}
+
+.sticky-text {
+  width: 100%;
+  height: 100%;
+  min-height: 80px;
+  background: transparent;
+  border: none;
+  outline: none;
+  resize: none;
+  color: rgba(255,255,255,0.95);
+  text-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  line-height: 1.65;
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+  font-weight: 400;
+  caret-color: white;
+}
+
+.sticky-text::placeholder {
+  color: rgba(255,255,255,0.45);
+  font-weight: 300;
+}
+
+/* カラー＆フォントパレット */
+.sticky-footer {
+  padding: 7px 10px 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 11;
+  flex-wrap: wrap;
+  background: rgba(255,255,255,0.12);
+  flex-shrink: 0;
+}
+
+/* カラーボタン：ゼリー玉 */
+.color-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.55);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.4);
+  position: relative;
+  box-shadow:
+    0 3px 0 rgba(0,0,0,0.12),
+    0 4px 8px rgba(0,0,0,0.12),
+    inset 0 2px 3px rgba(255,255,255,0.65),
+    inset 0 -1px 2px rgba(0,0,0,0.08);
+  flex-shrink: 0;
+}
+
+.color-btn:hover {
+  transform: scale(1.25) translateY(-2px);
+  box-shadow:
+    0 5px 0 rgba(0,0,0,0.12),
+    0 8px 16px rgba(0,0,0,0.18),
+    inset 0 2px 3px rgba(255,255,255,0.7),
+    inset 0 -1px 2px rgba(0,0,0,0.08);
+}
+
+.color-btn.active {
+  transform: scale(1.2) translateY(-1px);
+  border-color: white;
+  box-shadow:
+    0 4px 0 rgba(0,0,0,0.15),
+    0 6px 14px rgba(0,0,0,0.2),
+    inset 0 2px 3px rgba(255,255,255,0.8),
+    0 0 0 2px rgba(255,255,255,0.4);
+}
+
+/* フォントボタン */
+.font-btn {
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255,255,255,0.55);
+  background: linear-gradient(160deg, rgba(255,255,255,0.45), rgba(255,255,255,0.2));
+  box-shadow:
+    0 2px 0 rgba(0,0,0,0.1),
+    inset 0 1px 2px rgba(255,255,255,0.7);
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.12);
+  letter-spacing: 0.5px;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.font-btn:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 3px 0 rgba(0,0,0,0.1),
+    0 4px 8px rgba(0,0,0,0.1),
+    inset 0 1px 2px rgba(255,255,255,0.8);
+}
+
+.font-btn.active {
+  background: linear-gradient(160deg, rgba(255,255,255,0.65), rgba(255,255,255,0.35));
+  border-color: white;
+  color: rgba(80,40,100,0.9);
+  text-shadow: none;
+}
+
+/* リサイズハンドル */
+.resize-handle {
+  position: absolute;
+  bottom: 5px;
+  right: 7px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  z-index: 12;
+  opacity: 0.55;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr 1fr;
+  gap: 2px;
+  padding: 1px;
+  transition: opacity 0.2s;
+}
+
+.resize-handle:hover { opacity: 1; }
+
+.resize-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.8);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+}
+
+/* ウェルカム */
+#welcome {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -55%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 0;
+  transition: opacity 0.5s ease;
+}
+
+#welcome h1 {
+  font-family: 'Orbitron', monospace;
+  font-size: clamp(18px, 5vw, 32px);
+  font-weight: 900;
+  background: linear-gradient(135deg, #ff6eb4, #c060ff, #60b0ff, #ff6eb4);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradShift 4s ease infinite;
+  letter-spacing: 4px;
+  margin-bottom: 10px;
+  filter: drop-shadow(0 2px 8px rgba(200,100,255,0.3));
+}
+
+#welcome p {
+  font-size: 12px;
+  color: rgba(160,100,200,0.6);
+  letter-spacing: 2px;
+}
+
+@keyframes gradShift {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+</style>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js');
+  }
+</script>
+</head>
+<body>
+
+<div id="app">
+  <div id="welcome">
+    <h1>✦ Y2K STICKY ✦</h1>
+    <p>右下の ＋ で付箋を追加してね</p>
+  </div>
+</div>
+
+<button id="add-btn" onclick="addSticky()">＋</button>
+
+<script>
+const COLORS = [
+  { bg: 'linear-gradient(160deg, #ff9de2 0%, #f056c0 45%, #d432a8 100%)', shadow: '#b02890', dot: '#f056c0' },
+  { bg: 'linear-gradient(160deg, #c49eff 0%, #9b60f0 45%, #7a38d8 100%)', shadow: '#5c1fb8', dot: '#9b60f0' },
+  { bg: 'linear-gradient(160deg, #80d8ff 0%, #38b6f8 45%, #1090e0 100%)', shadow: '#0870b8', dot: '#38b6f8' },
+  { bg: 'linear-gradient(160deg, #80ffce 0%, #30d89a 45%, #10b878 100%)', shadow: '#089860', dot: '#30d89a' },
+  { bg: 'linear-gradient(160deg, #ffe080 0%, #ffb830 45%, #f09000 100%)', shadow: '#c07000', dot: '#ffb830' },
+];
+
+const FONTS = [
+  { label: 'JP',    family: "'Noto Sans JP', sans-serif" },
+  { label: 'Orbit', family: "'Orbitron', monospace" },
+  { label: 'Serif', family: "Georgia, serif" },
+];
+
+let zTop = 10;
+let count = 0;
+
+function addSticky() {
+  count++;
+  const welcome = document.getElementById('welcome');
+  if (welcome) welcome.style.opacity = '0';
+
+  const ci = (count - 1) % COLORS.length;
+  const c = COLORS[ci];
+
+  const margin = 30;
+  const w = 220, h = 210;
+  const x = margin + Math.random() * Math.max(0, window.innerWidth  - w - margin * 2);
+  const y = margin + Math.random() * Math.max(0, window.innerHeight - h - margin * 2);
+
+  const el = document.createElement('div');
+  el.className = 'sticky';
+  el.style.cssText = `
+    left:${x}px; top:${y}px; width:${w}px; height:${h}px;
+    background:${c.bg};
+    box-shadow: 0 8px 0 ${c.shadow}, 0 12px 28px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.55);
+    z-index:${++zTop};
+  `;
+
+  // ドット（色確認用）
+  const dotStyle = `background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.9), ${c.dot})`;
+
+  el.innerHTML = `
+    <div class="sticky-header">
+      <div class="sticky-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+      <span class="sticky-label">memo</span>
+      <button class="close-btn" onclick="removeSticky(this)">✕</button>
+    </div>
+    <div class="sticky-body">
+      <textarea class="sticky-text" placeholder="メモを入力..."></textarea>
+    </div>
+    <div class="sticky-footer">
+      ${COLORS.map((col, i) => `
+        <div class="color-btn ${i===ci?'active':''}"
+          style="background:radial-gradient(circle at 35% 35%, rgba(255,255,255,0.85), ${col.dot});"
+          onclick="changeColor(this,${i})"></div>
+      `).join('')}
+      ${FONTS.map((f,i) => `
+        <button class="font-btn ${i===0?'active':''}"
+          onclick="changeFont(this,'${f.family}')">${f.label}</button>
+      `).join('')}
+    </div>
+    <div class="resize-handle" data-resize>
+      ${Array(9).fill('<div class="resize-dot"></div>').join('')}
+    </div>
+  `;
+
+  document.getElementById('app').appendChild(el);
+  makeDraggable(el, c.shadow);
+  makeResizable(el);
+  setTimeout(() => el.querySelector('.sticky-text').focus(), 120);
+}
+
+function removeSticky(btn) {
+  const el = btn.closest('.sticky');
+  el.style.transition = 'transform 0.25s ease, opacity 0.25s ease';
+  el.style.transform = 'scale(0.45) rotate(6deg)';
+  el.style.opacity = '0';
+  setTimeout(() => el.remove(), 260);
+}
+
+function changeColor(btn, idx) {
+  const el = btn.closest('.sticky');
+  const c = COLORS[idx];
+  el.style.background = c.bg;
+  el.style.boxShadow = `0 8px 0 ${c.shadow}, 0 12px 28px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.55)`;
+  el.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // ぷよっとリアクション
+  el.style.transform = 'scale(1.05)';
+  setTimeout(() => { el.style.transform = ''; }, 150);
+}
+
+function changeFont(btn, family) {
+  const el = btn.closest('.sticky');
+  el.querySelector('.sticky-text').style.fontFamily = family;
+  el.querySelectorAll('.font-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function makeDraggable(el, shadowColor) {
+  const header = el.querySelector('.sticky-header');
+  let dragging = false, ox, oy, sl, st;
+
+  const start = (cx, cy) => {
+    dragging = true;
+    el.classList.add('dragging');
+    el.style.zIndex = ++zTop;
+    ox = cx; oy = cy;
+    sl = parseInt(el.style.left);
+    st = parseInt(el.style.top);
+  };
+
+  const move = (cx, cy) => {
+    if (!dragging) return;
+    el.style.left = Math.max(0, sl + cx - ox) + 'px';
+    el.style.top  = Math.max(0, st + cy - oy) + 'px';
+  };
+
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    el.classList.remove('dragging');
+  };
+
+  header.addEventListener('mousedown', e => {
+    if (e.target.classList.contains('close-btn')) return;
+    e.preventDefault(); start(e.clientX, e.clientY);
+    document.addEventListener('mousemove', mm);
+    document.addEventListener('mouseup', mu);
+  });
+
+  const mm = e => move(e.clientX, e.clientY);
+  const mu = () => { end(); document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); };
+
+  header.addEventListener('touchstart', e => {
+    if (e.target.classList.contains('close-btn')) return;
+    e.preventDefault();
+    const t = e.touches[0]; start(t.clientX, t.clientY);
+    document.addEventListener('touchmove', tm, { passive: false });
+    document.addEventListener('touchend', te);
+  }, { passive: false });
+
+  const tm = e => { e.preventDefault(); const t = e.touches[0]; move(t.clientX, t.clientY); };
+  const te = () => { end(); document.removeEventListener('touchmove', tm); document.removeEventListener('touchend', te); };
+
+  el.addEventListener('mousedown', () => { el.style.zIndex = ++zTop; });
+}
+
+function makeResizable(el) {
+  const handle = el.querySelector('[data-resize]');
+  let resizing = false, ox, oy, sw, sh;
+
+  const start = (cx, cy) => {
+    resizing = true;
+    ox = cx; oy = cy;
+    sw = el.offsetWidth; sh = el.offsetHeight;
+  };
+
+  const move = (cx, cy) => {
+    if (!resizing) return;
+    el.style.width  = Math.max(190, sw + cx - ox) + 'px';
+    el.style.height = Math.max(170, sh + cy - oy) + 'px';
+  };
+
+  const end = () => { resizing = false; };
+
+  handle.addEventListener('mousedown', e => {
+    e.preventDefault(); e.stopPropagation(); start(e.clientX, e.clientY);
+    document.addEventListener('mousemove', mm);
+    document.addEventListener('mouseup', mu);
+  });
+
+  const mm = e => move(e.clientX, e.clientY);
+  const mu = () => { end(); document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); };
+
+  handle.addEventListener('touchstart', e => {
+    e.preventDefault(); e.stopPropagation();
+    const t = e.touches[0]; start(t.clientX, t.clientY);
+    document.addEventListener('touchmove', tm, { passive: false });
+    document.addEventListener('touchend', te);
+  }, { passive: false });
+
+  const tm = e => { e.preventDefault(); const t = e.touches[0]; move(t.clientX, t.clientY); };
+  const te = () => { end(); document.removeEventListener('touchmove', tm); document.removeEventListener('touchend', te); };
+}
+</script>
+</body>
+</html>
